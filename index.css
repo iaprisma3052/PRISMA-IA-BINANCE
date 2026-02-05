@@ -1,0 +1,226 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+/* Design system personalizado para PRISMA IA */
+
+@layer base {
+  :root {
+    --background: 210 17% 6%;
+    --foreground: 210 40% 98%;
+
+    --card: 222 24% 9%;
+    --card-foreground: 210 40% 98%;
+
+    --popover: 222 24% 9%;
+    --popover-foreground: 210 40% 98%;
+
+    --primary: 139 76% 57%;
+    --primary-foreground: 210 17% 6%;
+
+    --secondary: 217 32% 18%;
+    --secondary-foreground: 210 40% 98%;
+
+    --muted: 217 32% 15%;
+    --muted-foreground: 215 20% 65%;
+
+    --accent: 217 32% 18%;
+    --accent-foreground: 210 40% 98%;
+
+    --destructive: 0 84% 60%;
+    --destructive-foreground: 210 40% 98%;
+
+    --border: 217 32% 15%;
+    --input: 217 32% 15%;
+    --ring: 139 76% 57%;
+
+    --radius: 0.75rem;
+
+    --sidebar-background: 222 24% 9%;
+    --sidebar-foreground: 210 40% 98%;
+    --sidebar-primary: 139 76% 57%;
+    --sidebar-primary-foreground: 210 17% 6%;
+    --sidebar-accent: 217 32% 18%;
+    --sidebar-accent-foreground: 210 40% 98%;
+    --sidebar-border: 217 32% 15%;
+    --sidebar-ring: 139 76% 57%;
+  }
+}
+
+@layer base {
+  * {
+    @apply border-border;
+  }
+
+  html {
+    scroll-behavior: smooth;
+    background: #000000;
+  }
+
+  body {
+    @apply text-foreground font-sans;
+    background: linear-gradient(135deg, #111827 0%, #581c87 50%, #000000 100%);
+    background-attachment: fixed;
+    background-size: 100% 100%;
+    background-repeat: no-repeat;
+    min-height: 100vh;
+    overflow-x: hidden;
+    overflow-y: auto;
+    position: relative;
+  }
+  
+  /* APLICAR o MESMO gradiente em múltiplas camadas para garantir que NUNCA apareça só roxo */
+  body::before {
+    content: '';
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 200%;
+    background: linear-gradient(135deg, #111827 0%, #581c87 50%, #000000 100%);
+    z-index: -2;
+    pointer-events: none;
+  }
+  
+  body::after {
+    content: '';
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 200%;
+    background: radial-gradient(ellipse at center, transparent 0%, rgba(0,0,0,0.8) 100%);
+    z-index: -1;
+    pointer-events: none;
+  }
+  
+  /* Fix COMPLETO para evitar tela roxa/cinza no scroll */
+  #root {
+    min-height: 100vh;
+    background: linear-gradient(135deg, rgba(17, 24, 39, 0.98) 0%, rgba(88, 28, 135, 0.95) 50%, rgba(0, 0, 0, 0.98) 100%);
+    background-attachment: fixed;
+    position: relative;
+    z-index: 0;
+  }
+  
+  main {
+    min-height: calc(100vh - 100px);
+    background: linear-gradient(to bottom, rgba(0, 0, 0, 0.2) 0%, rgba(88, 28, 135, 0.1) 50%, rgba(0, 0, 0, 0.3) 100%);
+    backdrop-filter: blur(12px);
+    position: relative;
+    z-index: 1;
+  }
+
+  h1, h2, h3, h4, h5, h6 {
+    @apply font-semibold;
+  }
+}
+
+@layer components {
+  .trading-card {
+    @apply bg-gradient-to-br from-gray-900/80 to-gray-800/60 border border-purple-500/30 rounded-xl p-6 hover:border-purple-400/50 transition-all duration-300 backdrop-blur-sm;
+  }
+
+  .metric-card {
+    @apply bg-gradient-to-br from-gray-900/70 to-gray-800/50 border border-purple-500/30 rounded-lg p-4 backdrop-blur-sm hover:border-purple-400/50 transition-all duration-300;
+  }
+
+  .prisma-gradient {
+    @apply bg-gradient-to-r from-purple-500 to-purple-600;
+  }
+
+  .prisma-text-gradient {
+    @apply bg-gradient-to-r from-purple-400 to-purple-600 bg-clip-text text-transparent;
+  }
+}
+
+/* Animações personalizadas */
+@keyframes fade-in {
+  from {
+    opacity: 0;
+    transform: translateY(10px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes pulse-purple {
+  0%, 100% {
+    box-shadow: 0 0 0 0 rgba(147, 51, 234, 0.7);
+  }
+  70% {
+    box-shadow: 0 0 0 10px rgba(147, 51, 234, 0);
+  }
+}
+
+.animate-fade-in {
+  animation: fade-in 0.5s ease-out;
+}
+
+.animate-pulse-purple {
+  animation: pulse-purple 2s infinite;
+}
+
+/* Scrollbar personalizada */
+::-webkit-scrollbar {
+  width: 8px;
+}
+
+::-webkit-scrollbar-track {
+  background: rgba(17, 24, 39, 0.5);
+  border-radius: 4px;
+}
+
+::-webkit-scrollbar-thumb {
+  background: rgba(147, 51, 234, 0.5);
+  border-radius: 4px;
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background: rgba(147, 51, 234, 0.7);
+}
+
+/* Efeitos de hover aprimorados */
+.hover-glow:hover {
+  box-shadow: 0 0 20px rgba(147, 51, 234, 0.3);
+  transform: translateY(-2px);
+}
+
+/* Cores específicas do PRISMA IA */
+.text-prisma-primary {
+  color: #a855f7;
+}
+
+.bg-prisma-primary {
+  background-color: #a855f7;
+}
+
+.border-prisma-primary {
+  border-color: #a855f7;
+}
+
+.text-trading-success {
+  color: #10b981;
+}
+
+.text-trading-danger {
+  color: #ef4444;
+}
+
+.text-trading-warning {
+  color: #f59e0b;
+}
+
+.bg-trading-success {
+  background-color: rgba(16, 185, 129, 0.1);
+}
+
+.bg-trading-danger {
+  background-color: rgba(239, 68, 68, 0.1);
+}
+
+.bg-trading-warning {
+  background-color: rgba(245, 158, 11, 0.1);
+}
