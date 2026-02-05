@@ -76,48 +76,50 @@ function App() {
   }
   
   return (
-    <div className="min-h-screen bg-gradient-to-br from-gray-900/98 via-purple-900/95 to-black/98 relative">
-      <Header />
-      
-      {/* Navigation Tabs */}
-      <div className="border-b border-purple-500/30 bg-black/40 backdrop-blur-sm">
-        <div className="container mx-auto px-4">
-          <nav className="flex space-x-1 overflow-x-auto">
-            {tabs.map((tab) => (
-              <Button
-                key={tab.id}
-                variant={activeTab === tab.id ? "default" : "ghost"}
-                className={`flex items-center space-x-2 whitespace-nowrap px-4 py-3 ${
-                  activeTab === tab.id 
-                    ? 'bg-gradient-to-r from-purple-500 to-purple-600 text-white shadow-lg shadow-purple-500/25' 
-                    : 'text-gray-400 hover:text-white hover:bg-purple-500/20'
-                }`}
-                onClick={() => setActiveTab(tab.id)}
-              >
-                {tab.icon}
-                <span>{tab.label}</span>
-              </Button>
-            ))}
-          </nav>
+    <SignalProvider>
+      <div className="min-h-screen bg-gradient-to-br from-gray-900/98 via-purple-900/95 to-black/98 relative">
+        <Header />
+
+        {/* Navigation Tabs */}
+        <div className="border-b border-purple-500/30 bg-black/40 backdrop-blur-sm">
+          <div className="container mx-auto px-4">
+            <nav className="flex space-x-1 overflow-x-auto">
+              {tabs.map((tab) => (
+                <Button
+                  key={tab.id}
+                  variant={activeTab === tab.id ? "default" : "ghost"}
+                  className={`flex items-center space-x-2 whitespace-nowrap px-4 py-3 ${
+                    activeTab === tab.id
+                      ? 'bg-gradient-to-r from-purple-500 to-purple-600 text-white shadow-lg shadow-purple-500/25'
+                      : 'text-gray-400 hover:text-white hover:bg-purple-500/20'
+                  }`}
+                  onClick={() => setActiveTab(tab.id)}
+                >
+                  {tab.icon}
+                  <span>{tab.label}</span>
+                </Button>
+              ))}
+            </nav>
+          </div>
+        </div>
+
+        <main className="container mx-auto px-4 py-8 bg-gradient-to-b from-black/30 via-purple-900/10 to-black/30 backdrop-blur-md min-h-screen relative z-10">
+          <div className="animate-fade-in bg-gradient-to-b from-gray-900/40 via-purple-900/20 to-black/40 backdrop-blur-sm rounded-xl p-6 border border-purple-500/10">
+            {renderContent()}
+          </div>
+        </main>
+
+        {/* PRISMA IA Status */}
+        <div className="fixed bottom-4 right-4 bg-gradient-to-r from-purple-600 to-purple-700 text-white px-6 py-3 rounded-xl shadow-2xl shadow-purple-500/25 border border-purple-500/30">
+          <div className="flex items-center space-x-2">
+            <div className="w-2 h-2 bg-green-400 rounded-full animate-pulse"></div>
+            <p className="font-semibold text-sm">
+              PRISMA IA - Sistema Ativo
+            </p>
+          </div>
         </div>
       </div>
-      
-      <main className="container mx-auto px-4 py-8 bg-gradient-to-b from-black/30 via-purple-900/10 to-black/30 backdrop-blur-md min-h-screen relative z-10">
-        <div className="animate-fade-in bg-gradient-to-b from-gray-900/40 via-purple-900/20 to-black/40 backdrop-blur-sm rounded-xl p-6 border border-purple-500/10">
-          {renderContent()}
-        </div>
-      </main>
-      
-      {/* PRISMA IA Status */}
-      <div className="fixed bottom-4 right-4 bg-gradient-to-r from-purple-600 to-purple-700 text-white px-6 py-3 rounded-xl shadow-2xl shadow-purple-500/25 border border-purple-500/30">
-        <div className="flex items-center space-x-2">
-          <div className="w-2 h-2 bg-green-400 rounded-full animate-pulse"></div>
-          <p className="font-semibold text-sm">
-            PRISMA IA - Sistema Ativo
-          </p>
-        </div>
-      </div>
-    </div>
+    </SignalProvider>
   )
 }
 
