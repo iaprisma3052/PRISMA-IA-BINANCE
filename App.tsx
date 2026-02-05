@@ -55,8 +55,6 @@ function App() {
             <TradingDashboard />
           </div>
         )
-      case 'analysis':
-        return <TechnicalAnalysis />
       case 'pairs':
         return <BinancePairs />
       case 'strategy':
