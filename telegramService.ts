@@ -94,6 +94,9 @@ class TelegramService {
   // Enviar sinal de trading formatado para o backend
   async sendTradingSignal(signal: TelegramMessage): Promise<boolean> {
     try {
+      const controller = new AbortController()
+      const timeout = setTimeout(() => controller.abort(), 5000) // 5 segundos de timeout
+
       // Normalizar direção
       const direction = (signal.direction === 'LONG' || signal.direction === 'COMPRA') ? 'COMPRA' : 'VENDA'
 
@@ -112,20 +115,26 @@ class TelegramService {
             entryTime: signal.entryTime || new Date().toLocaleTimeString('pt-BR'),
             reasons: signal.reasons || []
           }
-        })
+        }),
+        signal: controller.signal
       })
 
+      clearTimeout(timeout)
       const data = await response.json()
 
       if (data.success) {
         console.log(`✅ Sinal ${signal.pair} enviado para Telegram`)
         return true
       } else {
-        console.error('❌ Erro ao enviar sinal:', data.error)
+        console.warn(`⚠️ Sinal ${signal.pair} não pôde ser enviado`)
         return false
       }
-    } catch (error) {
-      console.error('❌ Erro ao enviar sinal para backend:', error)
+    } catch (error: any) {
+      if (error.name === 'AbortError') {
+        console.warn(`⚠️ Timeout ao enviar sinal ${signal.pair}`)
+      } else {
+        console.warn(`ℹ️ Backend indisponível - sinal ${signal.pair} não enviado`)
+      }
       return false
     }
   }
@@ -133,22 +142,31 @@ class TelegramService {
   // Enviar mensagem de teste
   async sendTestMessage(): Promise<boolean> {
     try {
+      const controller = new AbortController()
+      const timeout = setTimeout(() => controller.abort(), 5000) // 5 segundos de timeout
+
       const response = await fetch(`${this.backendUrl}/api/test-telegram`, {
         method: 'POST',
-        headers: { 'Content-Type': 'application/json' }
+        headers: { 'Content-Type': 'application/json' },
+        signal: controller.signal
       })
 
+      clearTimeout(timeout)
       const data = await response.json()
 
       if (data.success) {
         console.log('✅ Mensagem de teste enviada com sucesso')
         return true
       } else {
-        console.error('❌ Erro ao enviar teste:', data.error)
+        console.warn('⚠️ Erro ao enviar teste')
         return false
       }
-    } catch (error) {
-      console.error('❌ Erro ao conectar com backend para teste:', error)
+    } catch (error: any) {
+      if (error.name === 'AbortError') {
+        console.warn('⚠️ Timeout ao tentar enviar teste')
+      } else {
+        console.warn('ℹ️ Backend indisponível - teste não pôde ser enviado')
+      }
       return false
     }
   }
@@ -156,12 +174,23 @@ class TelegramService {
   // Verificar se bot está online
   async checkBot(): Promise<boolean> {
     try {
-      const response = await fetch(`${this.backendUrl}/api/status`)
+      const controller = new AbortController()
+      const timeout = setTimeout(() => controller.abort(), 5000) // 5 segundos de timeout
+
+      const response = await fetch(`${this.backendUrl}/api/status`, {
+        signal: controller.signal
+      })
+
+      clearTimeout(timeout)
       const data = await response.json()
 
       return data.success === true
-    } catch (error) {
-      console.error('❌ Erro ao verificar status do backend:', error)
+    } catch (error: any) {
+      if (error.name === 'AbortError') {
+        console.warn('ℹ️ Backend timeout')
+      } else {
+        console.warn('ℹ️ Backend não disponível')
+      }
       return false
     }
   }
