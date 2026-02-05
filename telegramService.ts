@@ -211,26 +211,13 @@ class TelegramService {
     }
   }
 
-  // Verificar se bot está online
+  // Verificar se bot está online (seguro, nunca lança erros)
   async checkBot(): Promise<boolean> {
     try {
-      const controller = new AbortController()
-      const timeout = setTimeout(() => controller.abort(), 5000) // 5 segundos de timeout
-
-      const response = await fetch(`${this.backendUrl}/api/status`, {
-        signal: controller.signal
-      })
-
-      clearTimeout(timeout)
-      const data = await response.json()
-
+      const response = await this.safeGet(`${this.backendUrl}/api/status`)
+      const data = await response.json().catch(() => ({}))
       return data.success === true
-    } catch (error: any) {
-      if (error.name === 'AbortError') {
-        console.warn('ℹ️ Backend timeout')
-      } else {
-        console.warn('ℹ️ Backend não disponível')
-      }
+    } catch {
       return false
     }
   }
