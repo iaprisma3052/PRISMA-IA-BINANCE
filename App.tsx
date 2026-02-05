@@ -59,12 +59,8 @@ function App() {
         return <EconomicCalendar />
       case 'news':
         return <TradingNews />
-      case 'telegram':
-        return <TelegramIntegration />
       case 'signals':
         return <SignalHistory />
-      case 'api':
-        return <APIConnections />
       case 'positions':
         return <ActivePositions />
       case 'monitor':
