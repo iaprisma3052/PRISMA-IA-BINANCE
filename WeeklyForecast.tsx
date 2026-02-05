@@ -1,6 +1,6 @@
 import React, { useState, useEffect } from 'react'
 import { Calendar, TrendingUp, TrendingDown, Target, Clock, Zap, Brain } from 'lucide-react'
-import { binanceService } from '../lib/binanceService'
+import { binanceService } from './binanceService'
 
 export const WeeklyForecast = () => {
   console.log('Weekly Forecast component rendered')
