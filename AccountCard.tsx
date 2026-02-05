@@ -1,5 +1,5 @@
 import React from 'react'
-import { Button } from './ui/button'
+import { Button } from './button'
 import { TrendingUp, TrendingDown, MoreHorizontal, Activity, Zap } from 'lucide-react'
 
 interface Account {
