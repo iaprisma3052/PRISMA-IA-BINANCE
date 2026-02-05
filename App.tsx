@@ -36,7 +36,6 @@ function App() {
   
   const tabs = [
     { id: 'dashboard', label: 'Dashboard', icon: <BarChart3 className="w-4 h-4" /> },
-    { id: 'realtime', label: 'Todos Ativos Binance', icon: <Activity className="w-4 h-4" /> },
     { id: 'analysis', label: 'Análise Técnica', icon: <TrendingUp className="w-4 h-4" /> },
     { id: 'pairs', label: 'Pares Binance', icon: <Activity className="w-4 h-4" /> },
     { id: 'strategy', label: 'Estratégia V2.0', icon: <Brain className="w-4 h-4" /> },
