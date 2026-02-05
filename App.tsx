@@ -58,8 +58,6 @@ function App() {
             <TradingDashboard />
           </div>
         )
-      case 'realtime':
-        return <BinanceRealtimeTicker />
       case 'analysis':
         return <TechnicalAnalysis />
       case 'pairs':
