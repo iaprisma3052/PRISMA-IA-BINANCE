@@ -1,7 +1,6 @@
 import React, { useState } from 'react'
 import { Header } from './Header'
 import { TradingDashboard } from './TradingDashboard'
-import { TechnicalAnalysis } from './TechnicalAnalysis'
 import { BinancePairs } from './BinancePairs'
 import { EconomicCalendar } from './EconomicCalendar'
 import { TradingNews } from './TradingNews'
