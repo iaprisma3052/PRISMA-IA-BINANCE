@@ -19,32 +19,15 @@ class TelegramService {
   setBotToken(token: string) {
     this.botToken = token
     console.log('✅ Bot Token configurado')
-    // Não fazer requisição agora, apenas armazenar
   }
 
   setChatId(id: string) {
     this.chatId = id
     console.log('✅ Chat ID configurado')
-    // Não fazer requisição agora, apenas armazenar
   }
 
-  // Configurar backend com token e chat ID (seguro, nunca lança erros)
-  private configureBackend() {
-    if (!this.botToken || !this.chatId) return
-
-    // Fazer requisição de forma segura sem bloquear
-    this.safePost(`${this.backendUrl}/api/configure-telegram`, {
-      botToken: this.botToken,
-      chatId: this.chatId
-    }).then(() => {
-      // Silenciosamente ignorar resultado
-    }).catch(() => {
-      // Silenciosamente ignorar erros
-    })
-  }
-
-  // Método auxiliar seguro para POST (nunca lança erros)
-  private safePost(url: string, data: any): Promise<Response> {
+  // Método auxiliar seguro para POST (NUNCA lança erros)
+  private safePost(url: string, data: any): Promise<any> {
     return new Promise((resolve) => {
       try {
         const controller = new AbortController()
@@ -56,24 +39,22 @@ class TelegramService {
           body: JSON.stringify(data),
           signal: controller.signal
         })
-          .then(response => {
+          .then((response) => {
             clearTimeout(timeoutId)
             resolve(response)
           })
           .catch(() => {
             clearTimeout(timeoutId)
-            // Resolver mesmo com erro, nunca rejeitar
-            resolve(new Response(null, { status: 0 }))
+            resolve(null)
           })
       } catch (error) {
-        // Nunca lançar erros
-        resolve(new Response(null, { status: 0 }))
+        resolve(null)
       }
     })
   }
 
-  // Método auxiliar seguro para GET (nunca lança erros)
-  private safeGet(url: string): Promise<Response> {
+  // Método auxiliar seguro para GET (NUNCA lança erros)
+  private safeGet(url: string): Promise<any> {
     return new Promise((resolve) => {
       try {
         const controller = new AbortController()
@@ -82,140 +63,93 @@ class TelegramService {
         fetch(url, {
           signal: controller.signal
         })
-          .then(response => {
+          .then((response) => {
             clearTimeout(timeoutId)
             resolve(response)
           })
           .catch(() => {
             clearTimeout(timeoutId)
-            // Resolver mesmo com erro, nunca rejeitar
-            resolve(new Response(null, { status: 0 }))
+            resolve(null)
           })
       } catch (error) {
-        // Nunca lançar erros
-        resolve(new Response(null, { status: 0 }))
+        resolve(null)
       }
     })
   }
 
-  // Enviar mensagem através do backend (com timeout)
+  // Enviar mensagem através do backend (SEGURO)
   async sendMessage(text: string): Promise<boolean> {
+    const response = await this.safePost(`${this.backendUrl}/api/send-notification`, { message: text })
+    if (!response) return false
+
     try {
-      const controller = new AbortController()
-      const timeout = setTimeout(() => controller.abort(), 5000) // 5 segundos de timeout
-
-      const response = await fetch(`${this.backendUrl}/api/send-notification`, {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ message: text }),
-        signal: controller.signal
-      })
-
-      clearTimeout(timeout)
       const data = await response.json()
-
       if (data.success) {
-        console.log('✅ Mensagem enviada com sucesso para o Telegram')
+        console.log('✅ Mensagem enviada para Telegram')
         return true
-      } else {
-        console.error('❌ Erro ao enviar mensagem:', data.error)
-        return false
       }
-    } catch (error: any) {
-      if (error.name === 'AbortError') {
-        console.warn('⚠️ Timeout ao tentar conectar ao backend Telegram')
-      } else {
-        console.warn('ℹ️ Backend indisponível - Telegram pode estar offline')
-      }
-      return false
+    } catch {
+      // Ignorar erro de parsing
     }
+    return false
   }
 
-  // Enviar sinal de trading formatado para o backend
+  // Enviar sinal de trading (SEGURO)
   async sendTradingSignal(signal: TelegramMessage): Promise<boolean> {
+    const direction = (signal.direction === 'LONG' || signal.direction === 'COMPRA') ? 'COMPRA' : 'VENDA'
+    
+    const response = await this.safePost(`${this.backendUrl}/api/send-signal`, {
+      signal: {
+        pair: signal.pair,
+        direction: direction,
+        confidence: signal.confidence,
+        entry: signal.entry,
+        sl: signal.sl,
+        tp: signal.tp,
+        timeframe: signal.timeframe || '5m',
+        entryTime: signal.entryTime || new Date().toLocaleTimeString('pt-BR'),
+        reasons: signal.reasons || []
+      }
+    })
+
+    if (!response) return false
+
     try {
-      const controller = new AbortController()
-      const timeout = setTimeout(() => controller.abort(), 5000) // 5 segundos de timeout
-
-      // Normalizar direção
-      const direction = (signal.direction === 'LONG' || signal.direction === 'COMPRA') ? 'COMPRA' : 'VENDA'
-
-      const response = await fetch(`${this.backendUrl}/api/send-signal`, {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({
-          signal: {
-            pair: signal.pair,
-            direction: direction,
-            confidence: signal.confidence,
-            entry: signal.entry,
-            sl: signal.sl,
-            tp: signal.tp,
-            timeframe: signal.timeframe || '5m',
-            entryTime: signal.entryTime || new Date().toLocaleTimeString('pt-BR'),
-            reasons: signal.reasons || []
-          }
-        }),
-        signal: controller.signal
-      })
-
-      clearTimeout(timeout)
       const data = await response.json()
-
       if (data.success) {
         console.log(`✅ Sinal ${signal.pair} enviado para Telegram`)
         return true
-      } else {
-        console.warn(`⚠️ Sinal ${signal.pair} não pôde ser enviado`)
-        return false
       }
-    } catch (error: any) {
-      if (error.name === 'AbortError') {
-        console.warn(`⚠️ Timeout ao enviar sinal ${signal.pair}`)
-      } else {
-        console.warn(`ℹ️ Backend indisponível - sinal ${signal.pair} não enviado`)
-      }
-      return false
+    } catch {
+      // Ignorar erro de parsing
     }
+    return false
   }
 
-  // Enviar mensagem de teste
+  // Enviar mensagem de teste (SEGURO)
   async sendTestMessage(): Promise<boolean> {
+    const response = await this.safePost(`${this.backendUrl}/api/test-telegram`, {})
+    if (!response) return false
+
     try {
-      const controller = new AbortController()
-      const timeout = setTimeout(() => controller.abort(), 5000) // 5 segundos de timeout
-
-      const response = await fetch(`${this.backendUrl}/api/test-telegram`, {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        signal: controller.signal
-      })
-
-      clearTimeout(timeout)
       const data = await response.json()
-
       if (data.success) {
-        console.log('✅ Mensagem de teste enviada com sucesso')
+        console.log('✅ Mensagem de teste enviada')
         return true
-      } else {
-        console.warn('⚠️ Erro ao enviar teste')
-        return false
       }
-    } catch (error: any) {
-      if (error.name === 'AbortError') {
-        console.warn('⚠️ Timeout ao tentar enviar teste')
-      } else {
-        console.warn('ℹ️ Backend indisponível - teste não pôde ser enviado')
-      }
-      return false
+    } catch {
+      // Ignorar erro de parsing
     }
+    return false
   }
 
-  // Verificar se bot está online (seguro, nunca lança erros)
+  // Verificar se bot está online (SEGURO)
   async checkBot(): Promise<boolean> {
+    const response = await this.safeGet(`${this.backendUrl}/api/status`)
+    if (!response) return false
+
     try {
-      const response = await this.safeGet(`${this.backendUrl}/api/status`)
-      const data = await response.json().catch(() => ({}))
+      const data = await response.json()
       return data.success === true
     } catch {
       return false
