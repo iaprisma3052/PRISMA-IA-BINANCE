@@ -1,15 +1,20 @@
 import React, { useState, useEffect } from 'react'
 import { Search, Filter, TrendingUp, TrendingDown, Activity, RefreshCw } from 'lucide-react'
 import { binanceService } from './binanceService'
+import { useBinanceTicker } from './useBinanceTicker'
 
 export const BinancePairs = () => {
   console.log('Binance Pairs component rendered')
-  
+
   const [searchTerm, setSearchTerm] = useState('')
   const [selectedCategory, setSelectedCategory] = useState('All')
   const [allBinancePairs, setAllBinancePairs] = useState<any[]>([])
   const [isLoading, setIsLoading] = useState(true)
   const [isRefreshing, setIsRefreshing] = useState(false)
+
+  // Pares principais para monitorar em tempo real
+  const mainPairs = ['BTCUSDT', 'ETHUSDT', 'BNBUSDT', 'SOLUSDT', 'XRPUSDT', 'ADAUSDT', 'DOGEUSDT', 'POLYUSDT']
+  const { data: tickerData, status: wsStatus } = useBinanceTicker(mainPairs)
   
   // Categorizar par baseado no símbolo
   const categorizePair = (symbol: string): string => {
