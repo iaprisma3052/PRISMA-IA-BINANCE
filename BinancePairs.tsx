@@ -228,70 +228,68 @@ export const BinancePairs = () => {
         </div>
       </div>
       
-      {/* Lista de Pares */}
-      <div className="grid grid-cols-1 lg:grid-cols-2 xl:grid-cols-3 gap-4 bg-gradient-to-b from-gray-900/40 via-purple-900/10 to-black/40 p-6 rounded-xl">
-        {filteredPairs.map((pair) => (
-          <div key={pair.symbol} className="bg-gradient-to-br from-gray-900/80 to-gray-800/60 backdrop-blur-sm border border-purple-500/30 rounded-xl p-4 hover:border-purple-400/50 transition-all duration-300">
-            <div className="flex items-center justify-between mb-3">
-              <div>
-                <h4 className="font-bold text-white text-lg">{pair.symbol}</h4>
-                <p className="text-sm text-gray-400">{pair.name}</p>
-                <span className="text-xs bg-purple-500/20 text-purple-400 px-2 py-1 rounded-full mt-1 inline-block">
-                  {pair.category}
-                </span>
-              </div>
-              <div className="text-right">
-                <p className="text-xl font-bold text-white">${pair.price.toLocaleString()}</p>
-                <div className="flex items-center space-x-1">
-                  {pair.change >= 0 ? (
-                    <TrendingUp className="w-4 h-4 text-green-400" />
-                  ) : (
-                    <TrendingDown className="w-4 h-4 text-red-400" />
-                  )}
-                  <span className={`text-sm font-medium ${
-                    pair.change >= 0 ? 'text-green-400' : 'text-red-400'
-                  }`}>
-                    {pair.change >= 0 ? '+' : ''}{pair.change}%
-                  </span>
+      {/* Lista de TODOS os Pares - Preços ao Vivo */}
+      <div className="space-y-2">
+        <h3 className="text-xl font-bold text-white mb-4 flex items-center space-x-2">
+          <Activity className="w-5 h-5 text-purple-400" />
+          <span>Todos os Ativos Binance - Preços em Tempo Real ({filteredPairs.length})</span>
+        </h3>
+
+        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 2xl:grid-cols-4 gap-2 bg-gradient-to-b from-gray-900/40 via-purple-900/10 to-black/40 p-4 rounded-xl">
+          {filteredPairs.map((pair) => {
+            const pairName = pair.name
+            const isPositive = pair.change >= 0
+
+            // Gerar cor para o badge baseado nas letras do par
+            const getBadgeColor = (name: string) => {
+              const colors = [
+                'from-orange-600 to-orange-700',
+                'from-purple-600 to-purple-700',
+                'from-yellow-600 to-yellow-700',
+                'from-green-600 to-green-700',
+                'from-blue-600 to-blue-700',
+                'from-indigo-600 to-indigo-700',
+                'from-amber-600 to-amber-700',
+                'from-violet-600 to-violet-700',
+                'from-cyan-600 to-cyan-700',
+                'from-pink-600 to-pink-700',
+                'from-red-600 to-red-700',
+                'from-lime-600 to-lime-700'
+              ]
+              const index = name.charCodeAt(0) % colors.length
+              return colors[index]
+            }
+
+            return (
+              <div key={pair.symbol} className="bg-gradient-to-br from-gray-900/60 to-black/40 border border-purple-500/20 rounded-lg p-3 hover:border-purple-500/40 transition-all duration-300">
+                <div className="flex items-start justify-between gap-2">
+                  <div className="flex items-center space-x-2 flex-1">
+                    <div className={`w-10 h-10 bg-gradient-to-br ${getBadgeColor(pairName)} rounded-lg flex items-center justify-center text-white font-bold text-xs flex-shrink-0`}>
+                      {pairName.substring(0, 2).toUpperCase()}
+                    </div>
+                    <div className="flex-1 min-w-0">
+                      <div className="text-white font-semibold text-sm">{pair.symbol}</div>
+                      <div className="text-xs text-gray-400">{pair.category}</div>
+                    </div>
+                  </div>
+
+                  <div className="text-right flex-shrink-0">
+                    <div className="text-white font-bold text-sm">
+                      ${pair.price > 0 ? pair.price.toLocaleString('pt-BR', { maximumFractionDigits: pair.price < 1 ? 8 : 2 }) : '-'}
+                    </div>
+
+                    <div className={`text-xs font-semibold flex items-center justify-end space-x-1 ${
+                      isPositive ? 'text-green-400' : 'text-red-400'
+                    }`}>
+                      {isPositive ? <TrendingUp className="w-3 h-3" /> : <TrendingDown className="w-3 h-3" />}
+                      <span>{pair.change >= 0 ? '+' : ''}{pair.change.toFixed(2)}%</span>
+                    </div>
+                  </div>
                 </div>
               </div>
-            </div>
-            
-            <div className="grid grid-cols-2 gap-4 text-xs mb-4">
-              <div>
-                <p className="text-gray-400 mb-1">Volume</p>
-                <p className={`font-medium ${getVolumeColor(pair.volume)}`}>{pair.volume}</p>
-              </div>
-              <div>
-                <p className="text-gray-400 mb-1">Sinal IA</p>
-                <span className={`text-xs px-2 py-1 rounded-full font-medium ${getSignalColor(pair.signal)}`}>
-                  {pair.signal}
-                </span>
-              </div>
-            </div>
-            
-            <div className="flex space-x-2">
-              <button 
-                className={`flex-1 py-2 px-3 rounded-lg text-sm font-medium transition-all ${
-                  pair.signal === 'COMPRA' 
-                    ? 'bg-green-500 hover:bg-green-600 text-white' 
-                    : 'bg-green-500/20 hover:bg-green-500/30 text-green-400'
-                }`}
-              >
-                Comprar
-              </button>
-              <button 
-                className={`flex-1 py-2 px-3 rounded-lg text-sm font-medium transition-all ${
-                  pair.signal === 'VENDA' 
-                    ? 'bg-red-500 hover:bg-red-600 text-white' 
-                    : 'bg-red-500/20 hover:bg-red-500/30 text-red-400'
-                }`}
-              >
-                Vender
-              </button>
-            </div>
-          </div>
-        ))}
+            )
+          })}
+        </div>
       </div>
       
       {isLoading ? (
