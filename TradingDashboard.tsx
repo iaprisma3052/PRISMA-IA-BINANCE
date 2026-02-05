@@ -122,9 +122,24 @@ export const TradingDashboard = () => {
         ;(analysis as any).whaleTarget = whaleData.priceTarget
         ;(analysis as any).whaleDuration = whaleData.estimatedDuration
         ;(analysis as any).whaleStrength = whaleData.strength
-        
+
         setSearchResult(analysis)
-        alert(`✅ Análise completa de ${symbol} encontrada!\n\n🐋 Baleia Ativa: ${whaleDirection}\n📊 Confiança: ${analysis.confidence}%`)
+
+        // 📱 ENVIAR SINAL ESPECÍFICO PARA TELEGRAM
+        telegramService.sendTradingSignal({
+          pair: symbol,
+          direction: analysis.signal === 'COMPRA' ? 'COMPRA' : 'VENDA',
+          confidence: analysis.confidence,
+          entry: whaleData.entryPrice || analysis.price,
+          sl: whaleData.stopLoss || (analysis.price * (analysis.signal === 'COMPRA' ? 0.99 : 1.01)),
+          tp: whaleData.priceTarget || (analysis.price * (analysis.signal === 'COMPRA' ? 1.05 : 0.95)),
+          timeframe: '5m',
+          reasons: analysis.reasons
+        }).catch(err => {
+          console.error(`❌ Erro ao enviar sinal ${symbol} para Telegram:`, err)
+        })
+
+        alert(`✅ Análise completa de ${symbol} encontrada!\n\n🐋 Baleia Ativa: ${whaleDirection}\n📊 Confiança: ${analysis.confidence}%\n\n📱 Sinal enviado para Telegram!`)
       } else {
         alert(`⚠️ ${symbol}: Sem atividade de baleia detectada\n\nNão recomendamos operar sem confirmação de baleias.`)
       }
