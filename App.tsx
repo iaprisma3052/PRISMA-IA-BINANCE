@@ -11,17 +11,15 @@ import { AccountBalance } from './AccountBalance'
 import { ActivePositions } from './ActivePositions'
 import { CurrentDateDisplay } from './CurrentDateDisplay'
 import { Button } from './button'
-import { 
-  BarChart3, 
-  TrendingUp, 
-  Calendar, 
-  Newspaper, 
-  Send, 
+import {
+  BarChart3,
+  TrendingUp,
+  Calendar,
+  Newspaper,
   History,
   Brain,
   Target,
   Activity,
-  Zap,
   Settings
 } from 'lucide-react'
 
