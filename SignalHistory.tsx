@@ -1,154 +1,27 @@
 import React, { useState } from 'react'
-import { History, TrendingUp, TrendingDown, Target, Clock, Filter } from 'lucide-react'
+import { History, TrendingUp, TrendingDown, Target, Clock, Filter, Play } from 'lucide-react'
+import { useSignals } from './SignalContext'
 
 export const SignalHistory = () => {
   console.log('Signal History component rendered')
-  
+
+  const { signals, enterPosition } = useSignals()
   const [filterStatus, setFilterStatus] = useState('All')
-  
-  const signalHistory = [
-    {
-      id: 1,
-      timestamp: '2024-01-15 14:30:25',
-      pair: 'BTCUSDT',
-      direction: 'LONG',
-      entry: 43200.50,
-      sl: 43199.50,
-      tp: 43203.70,
-      confidence: 87,
-      timeframe: '5m',
-      status: 'WIN',
-      pnl: 3.20,
-      exitPrice: 43203.70,
-      exitTime: '2024-01-15 14:45:12',
-      reason: 'TP atingido'
-    },
-    {
-      id: 2,
-      timestamp: '2024-01-15 13:15:10',
-      pair: 'ETHUSDT',
-      direction: 'SHORT',
-      entry: 2635.80,
-      sl: 2636.80,
-      tp: 2632.60,
-      confidence: 82,
-      timeframe: '15m',
-      status: 'LOSS',
-      pnl: -1.00,
-      exitPrice: 2636.80,
-      exitTime: '2024-01-15 13:18:45',
-      reason: 'SL atingido'
-    },
-    {
-      id: 3,
-      timestamp: '2024-01-15 12:45:30',
-      pair: 'BNBUSDT',
-      direction: 'LONG',
-      entry: 312.45,
-      sl: 311.45,
-      tp: 314.45,
-      confidence: 79,
-      timeframe: '5m',
-      status: 'WIN',
-      pnl: 2.00,
-      exitPrice: 314.45,
-      exitTime: '2024-01-15 12:52:15',
-      reason: 'TP atingido'
-    },
-    {
-      id: 4,
-      timestamp: '2024-01-15 11:20:45',
-      pair: 'ADAUSDT',
-      direction: 'LONG',
-      entry: 0.4523,
-      sl: 0.4522,
-      tp: 0.4526,
-      confidence: 91,
-      timeframe: '5m',
-      status: 'WIN',
-      pnl: 3.00,
-      exitPrice: 0.4526,
-      exitTime: '2024-01-15 11:28:20',
-      reason: 'TP atingido'
-    },
-    {
-      id: 5,
-      timestamp: '2024-01-15 10:55:15',
-      pair: 'XRPUSDT',
-      direction: 'SHORT',
-      entry: 0.5634,
-      sl: 0.5635,
-      tp: 0.5631,
-      confidence: 85,
-      timeframe: '15m',
-      status: 'ACTIVE',
-      pnl: 0,
-      exitPrice: null,
-      exitTime: null,
-      reason: 'Em andamento'
-    },
-    {
-      id: 6,
-      timestamp: '2024-01-15 09:30:20',
-      pair: 'SOLUSDT',
-      direction: 'LONG',
-      entry: 98.76,
-      sl: 97.76,
-      tp: 100.76,
-      confidence: 88,
-      timeframe: '5m',
-      status: 'WIN',
-      pnl: 2.00,
-      exitPrice: 100.76,
-      exitTime: '2024-01-15 09:38:45',
-      reason: 'TP atingido'
-    },
-    {
-      id: 7,
-      timestamp: '2024-01-15 08:15:30',
-      pair: 'DOTUSDT',
-      direction: 'SHORT',
-      entry: 6.78,
-      sl: 6.79,
-      tp: 6.75,
-      confidence: 76,
-      timeframe: '15m',
-      status: 'LOSS',
-      pnl: -1.00,
-      exitPrice: 6.79,
-      exitTime: '2024-01-15 08:22:10',
-      reason: 'SL atingido'
-    },
-    {
-      id: 8,
-      timestamp: '2024-01-15 07:45:15',
-      pair: 'AVAXUSDT',
-      direction: 'LONG',
-      entry: 34.56,
-      sl: 33.56,
-      tp: 36.56,
-      confidence: 83,
-      timeframe: '5m',
-      status: 'WIN',
-      pnl: 2.00,
-      exitPrice: 36.56,
-      exitTime: '2024-01-15 07:52:30',
-      reason: 'TP atingido'
-    }
-  ]
-  
-  const filteredSignals = signalHistory.filter(signal => {
+
+  const filteredSignals = signals.filter(signal => {
     if (filterStatus === 'All') return true
     return signal.status === filterStatus
   })
-  
+
   const stats = {
-    total: signalHistory.length,
-    wins: signalHistory.filter(s => s.status === 'WIN').length,
-    losses: signalHistory.filter(s => s.status === 'LOSS').length,
-    active: signalHistory.filter(s => s.status === 'ACTIVE').length,
-    totalPnL: signalHistory.reduce((sum, s) => sum + s.pnl, 0),
-    winRate: ((signalHistory.filter(s => s.status === 'WIN').length / signalHistory.filter(s => s.status !== 'ACTIVE').length) * 100).toFixed(1)
+    total: signals.length,
+    wins: signals.filter(s => s.status === 'WIN').length,
+    losses: signals.filter(s => s.status === 'LOSS').length,
+    active: signals.filter(s => s.status === 'ACTIVE' || s.status === 'OPEN').length,
+    totalPnL: signals.filter(s => s.pnl).reduce((sum, s) => sum + (s.pnl || 0), 0),
+    winRate: signals.filter(s => s.status !== 'ACTIVE' && s.status !== 'OPEN').length > 0
+      ? (((signals.filter(s => s.status === 'WIN').length) / (signals.filter(s => s.status !== 'ACTIVE' && s.status !== 'OPEN').length)) * 100).toFixed(1)
+      : '0'
   }
   
   const getStatusColor = (status: string) => {
