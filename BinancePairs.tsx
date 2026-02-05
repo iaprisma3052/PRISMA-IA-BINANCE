@@ -10,9 +10,6 @@ export const BinancePairs = () => {
   const [allBinancePairs, setAllBinancePairs] = useState<any[]>([])
   const [isLoading, setIsLoading] = useState(true)
   const [isRefreshing, setIsRefreshing] = useState(false)
-
-  // TODOS os pares para monitorar em tempo real (será atualizado com allBinancePairs)
-  const [realtimePrices, setRealtimePrices] = useState<Record<string, any>>({})
   
   // Categorizar par baseado no símbolo
   const categorizePair = (symbol: string): string => {
