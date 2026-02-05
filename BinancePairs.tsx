@@ -12,9 +12,8 @@ export const BinancePairs = () => {
   const [isLoading, setIsLoading] = useState(true)
   const [isRefreshing, setIsRefreshing] = useState(false)
 
-  // Pares principais para monitorar em tempo real
-  const mainPairs = ['BTCUSDT', 'ETHUSDT', 'BNBUSDT', 'SOLUSDT', 'XRPUSDT', 'ADAUSDT', 'DOGEUSDT', 'POLYUSDT']
-  const { data: tickerData, status: wsStatus } = useBinanceTicker(mainPairs)
+  // TODOS os pares para monitorar em tempo real (será atualizado com allBinancePairs)
+  const [realtimePrices, setRealtimePrices] = useState<Record<string, any>>({})
   
   // Categorizar par baseado no símbolo
   const categorizePair = (symbol: string): string => {
