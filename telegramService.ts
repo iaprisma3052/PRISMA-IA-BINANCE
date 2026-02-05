@@ -19,43 +19,83 @@ class TelegramService {
   setBotToken(token: string) {
     this.botToken = token
     console.log('✅ Bot Token configurado')
-    this.configureBackend()
+    // Não fazer requisição agora, apenas armazenar
   }
 
   setChatId(id: string) {
     this.chatId = id
     console.log('✅ Chat ID configurado')
-    this.configureBackend()
+    // Não fazer requisição agora, apenas armazenar
   }
 
-  // Configurar backend com token e chat ID (silencioso se falhar)
-  private async configureBackend() {
+  // Configurar backend com token e chat ID (seguro, nunca lança erros)
+  private configureBackend() {
     if (!this.botToken || !this.chatId) return
 
-    try {
-      const controller = new AbortController()
-      const timeout = setTimeout(() => controller.abort(), 3000) // 3 segundos de timeout
+    // Fazer requisição de forma segura sem bloquear
+    this.safePost(`${this.backendUrl}/api/configure-telegram`, {
+      botToken: this.botToken,
+      chatId: this.chatId
+    }).then(() => {
+      // Silenciosamente ignorar resultado
+    }).catch(() => {
+      // Silenciosamente ignorar erros
+    })
+  }
 
-      const response = await fetch(`${this.backendUrl}/api/configure-telegram`, {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({
-          botToken: this.botToken,
-          chatId: this.chatId
-        }),
-        signal: controller.signal
-      })
+  // Método auxiliar seguro para POST (nunca lança erros)
+  private safePost(url: string, data: any): Promise<Response> {
+    return new Promise((resolve) => {
+      try {
+        const controller = new AbortController()
+        const timeoutId = setTimeout(() => controller.abort(), 3000)
 
-      clearTimeout(timeout)
-
-      if (response.ok) {
-        console.log('✅ Backend configurado com credenciais do Telegram')
+        fetch(url, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify(data),
+          signal: controller.signal
+        })
+          .then(response => {
+            clearTimeout(timeoutId)
+            resolve(response)
+          })
+          .catch(() => {
+            clearTimeout(timeoutId)
+            // Resolver mesmo com erro, nunca rejeitar
+            resolve(new Response(null, { status: 0 }))
+          })
+      } catch (error) {
+        // Nunca lançar erros
+        resolve(new Response(null, { status: 0 }))
       }
-    } catch (error) {
-      // Silenciosamente ignorar erros de conexão ao backend
-      // O Telegram pode funcionar sem o backend local (usando API direta)
-      console.log('ℹ️ Backend não disponível - Telegram funcionará em modo fallback')
-    }
+    })
+  }
+
+  // Método auxiliar seguro para GET (nunca lança erros)
+  private safeGet(url: string): Promise<Response> {
+    return new Promise((resolve) => {
+      try {
+        const controller = new AbortController()
+        const timeoutId = setTimeout(() => controller.abort(), 3000)
+
+        fetch(url, {
+          signal: controller.signal
+        })
+          .then(response => {
+            clearTimeout(timeoutId)
+            resolve(response)
+          })
+          .catch(() => {
+            clearTimeout(timeoutId)
+            // Resolver mesmo com erro, nunca rejeitar
+            resolve(new Response(null, { status: 0 }))
+          })
+      } catch (error) {
+        // Nunca lançar erros
+        resolve(new Response(null, { status: 0 }))
+      }
+    })
   }
 
   // Enviar mensagem através do backend (com timeout)
