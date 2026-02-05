@@ -11,6 +11,7 @@ import { AccountBalance } from './AccountBalance'
 import { ActivePositions } from './ActivePositions'
 import { CurrentDateDisplay } from './CurrentDateDisplay'
 import { Button } from './button'
+import { SignalProvider } from './SignalContext'
 import {
   BarChart3,
   TrendingUp,
