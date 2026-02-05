@@ -1,6 +1,6 @@
 import React, { useState, useEffect } from 'react'
 import { Activity, TrendingUp, TrendingDown, Zap, Target, BarChart3, RefreshCw, LogIn } from 'lucide-react'
-import { binanceService } from '../lib/binanceService'
+import { binanceService } from './binanceService'
 
 export const TradingDashboard = () => {
   console.log('Trading Dashboard component rendered')

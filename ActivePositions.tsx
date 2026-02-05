@@ -1,6 +1,6 @@
 import React, { useState, useEffect } from 'react'
 import { Target, TrendingUp, TrendingDown, AlertTriangle, Clock, Zap, XCircle, CheckCircle } from 'lucide-react'
-import { binanceService } from '../lib/binanceService'
+import { binanceService } from './binanceService'
 
 interface Position {
   id: string
