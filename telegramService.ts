@@ -28,22 +28,33 @@ class TelegramService {
     this.configureBackend()
   }
 
-  // Configurar backend com token e chat ID
+  // Configurar backend com token e chat ID (silencioso se falhar)
   private async configureBackend() {
     if (!this.botToken || !this.chatId) return
 
     try {
-      await fetch(`${this.backendUrl}/api/configure-telegram`, {
+      const controller = new AbortController()
+      const timeout = setTimeout(() => controller.abort(), 3000) // 3 segundos de timeout
+
+      const response = await fetch(`${this.backendUrl}/api/configure-telegram`, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
           botToken: this.botToken,
           chatId: this.chatId
-        })
+        }),
+        signal: controller.signal
       })
-      console.log('✅ Backend configurado com credenciais do Telegram')
+
+      clearTimeout(timeout)
+
+      if (response.ok) {
+        console.log('✅ Backend configurado com credenciais do Telegram')
+      }
     } catch (error) {
-      console.error('⚠️ Erro ao configurar backend:', error)
+      // Silenciosamente ignorar erros de conexão ao backend
+      // O Telegram pode funcionar sem o backend local (usando API direta)
+      console.log('ℹ️ Backend não disponível - Telegram funcionará em modo fallback')
     }
   }
 
