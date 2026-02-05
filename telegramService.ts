@@ -58,15 +58,20 @@ class TelegramService {
     }
   }
 
-  // Enviar mensagem através do backend
+  // Enviar mensagem através do backend (com timeout)
   async sendMessage(text: string): Promise<boolean> {
     try {
+      const controller = new AbortController()
+      const timeout = setTimeout(() => controller.abort(), 5000) // 5 segundos de timeout
+
       const response = await fetch(`${this.backendUrl}/api/send-notification`, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ message: text })
+        body: JSON.stringify({ message: text }),
+        signal: controller.signal
       })
 
+      clearTimeout(timeout)
       const data = await response.json()
 
       if (data.success) {
@@ -76,8 +81,12 @@ class TelegramService {
         console.error('❌ Erro ao enviar mensagem:', data.error)
         return false
       }
-    } catch (error) {
-      console.error('❌ Erro ao conectar com backend:', error)
+    } catch (error: any) {
+      if (error.name === 'AbortError') {
+        console.warn('⚠️ Timeout ao tentar conectar ao backend Telegram')
+      } else {
+        console.warn('ℹ️ Backend indisponível - Telegram pode estar offline')
+      }
       return false
     }
   }
