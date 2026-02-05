@@ -36,9 +36,7 @@ function App() {
     { id: 'strategy', label: 'Estratégia V2.0', icon: <Brain className="w-4 h-4" /> },
     { id: 'calendar', label: 'Calendário', icon: <Calendar className="w-4 h-4" /> },
     { id: 'news', label: 'Notícias', icon: <Newspaper className="w-4 h-4" /> },
-    { id: 'telegram', label: 'Telegram', icon: <Send className="w-4 h-4" /> },
     { id: 'signals', label: 'Histórico', icon: <History className="w-4 h-4" /> },
-    { id: 'api', label: 'Conexões API', icon: <Zap className="w-4 h-4" /> },
     { id: 'positions', label: 'Posições Abertas', icon: <Target className="w-4 h-4" /> },
     { id: 'monitor', label: 'Monitor Posição', icon: <Target className="w-4 h-4" /> }
   ]
