@@ -36,7 +36,14 @@ export const SignalHistory = () => {
   const getDirectionColor = (direction: string) => {
     return direction === 'LONG' ? 'text-green-400' : 'text-red-400'
   }
-  
+
+  const handleEnterSignal = (signal: any) => {
+    if (signal.status === 'OPEN') {
+      enterPosition(signal)
+      console.log(`✅ Entrou no sinal ${signal.pair}`)
+    }
+  }
+
   return (
     <div className="space-y-6">
       {/* Header */}
@@ -53,6 +60,7 @@ export const SignalHistory = () => {
             className="bg-black/40 border border-purple-500/30 rounded-lg px-3 py-2 text-white focus:outline-none focus:ring-2 focus:ring-purple-500/50"
           >
             <option value="All">Todos</option>
+            <option value="OPEN">Abertos</option>
             <option value="WIN">Vitórias</option>
             <option value="LOSS">Perdas</option>
             <option value="ACTIVE">Ativos</option>
