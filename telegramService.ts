@@ -14,7 +14,7 @@ interface TelegramMessage {
 class TelegramService {
   private botToken: string = ''
   private chatId: string = ''
-  private backendUrl: string = process.env.REACT_APP_BACKEND_URL || 'http://localhost:3001'
+  private backendUrl: string = import.meta.env.VITE_BACKEND_URL || 'http://localhost:3001'
 
   setBotToken(token: string) {
     this.botToken = token
