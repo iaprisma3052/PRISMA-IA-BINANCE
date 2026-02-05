@@ -1,6 +1,6 @@
 import React, { useState, useEffect } from 'react'
 import { Newspaper, TrendingUp, TrendingDown, Clock, ExternalLink, RefreshCw, AlertCircle } from 'lucide-react'
-import { newsService } from '../lib/newsService'
+import { newsService } from './newsService'
 
 interface NewsItem {
   id: string

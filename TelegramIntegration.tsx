@@ -1,6 +1,6 @@
 import React, { useState, useEffect } from 'react'
 import { Send, MessageCircle, Settings, CheckCircle, AlertCircle, Zap } from 'lucide-react'
-import { telegramService } from '../lib/telegramService'
+import { telegramService } from './telegramService'
 
 export const TelegramIntegration = () => {
   console.log('Telegram Integration component rendered')

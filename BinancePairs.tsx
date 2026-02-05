@@ -1,6 +1,6 @@
 import React, { useState, useEffect } from 'react'
 import { Search, Filter, TrendingUp, TrendingDown, Activity, RefreshCw } from 'lucide-react'
-import { binanceService } from '../lib/binanceService'
+import { binanceService } from './binanceService'
 
 export const BinancePairs = () => {
   console.log('Binance Pairs component rendered')
