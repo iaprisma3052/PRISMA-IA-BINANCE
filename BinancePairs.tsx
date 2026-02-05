@@ -13,18 +13,13 @@ export const BinancePairs = () => {
   
   // Categorizar par baseado no símbolo
   const categorizePair = (symbol: string): string => {
-    if (symbol.includes('BTC') && !symbol.endsWith('USDT')) return 'Crypto Cross'
-    if (['BTCUSDT', 'ETHUSDT', 'BNBUSDT'].includes(symbol)) return 'Major Crypto'
-    if (['DOGEUSDT', 'SHIBUSDT', 'PEPEUSDT', 'FLOKIUSDT', 'BONKUSDT'].includes(symbol)) return 'Meme'
+    if (['BTCUSDT', 'ETHUSDT', 'BNBUSDT'].includes(symbol)) return 'Principais'
+    if (['DOGEUSDT', 'SHIBUSDT', 'PEPEUSDT', 'FLOKIUSDT', 'BONKUSDT'].includes(symbol)) return 'Memes'
     if (['AAVEUSDT', 'COMPUSDT', 'UNIUSDT', 'SUSHIUSDT', 'CAKEUSDT'].includes(symbol)) return 'DeFi'
-    if (['FETUSDT', 'AGIXUSDT', 'OCEANUSDT', 'GRTUSDT'].includes(symbol)) return 'AI'
+    if (['FETUSDT', 'AGIXUSDT', 'OCEANUSDT', 'GRTUSDT'].includes(symbol)) return 'IA'
     if (['AXSUSDT', 'SANDUSDT', 'MANAUSDT', 'ENJUSDT'].includes(symbol)) return 'Gaming'
-    if (['NEARUSDT', 'ATOMUSDT', 'FTMUSDT', 'ALGOUSDT', 'APTUSDT', 'SUIUSDT'].includes(symbol)) return 'Layer 1'
-    if (['LINKUSDT', 'BANDUSDT'].includes(symbol)) return 'Oracle'
-    if (['USDCUSDT', 'BUSDUSDT', 'TUSDUSDT', 'DAIUSDT'].includes(symbol)) return 'Stablecoin'
-    if (symbol === 'BNBUSDT') return 'Exchange Token'
-    if (symbol.endsWith('_PERP')) return 'Futures'
-    return 'Altcoin'
+    if (['NEARUSDT', 'ATOMUSDT', 'FTMUSDT', 'ALGOUSDT', 'APTUSDT', 'SUIUSDT', 'ARBITRUSDT', 'OPTIMUSDT'].includes(symbol)) return 'Layer 1/2'
+    return 'Outros'
   }
   
   // Carregar TODOS os pares da Binance em tempo real
