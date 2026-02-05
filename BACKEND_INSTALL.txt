@@ -1,0 +1,151 @@
+╔════════════════════════════════════════════════════════════════════════════╗
+║         PRISMA IA - TELEGRAM BACKEND INSTALLATION GUIDE                    ║
+║                  (Configuração 24/7 de Sinais Telegram)                    ║
+╚════════════════════════════════════════════════════════════════════════════╝
+
+📋 PRÉ-REQUISITOS:
+  ✅ Node.js instalado (https://nodejs.org/)
+  ✅ Bot Token do Telegram (@BotFather no Telegram)
+  ✅ Chat ID do Telegram (@userinfobot no Telegram)
+
+════════════════════════════════════════════════════════════════════════════
+
+🚀 INSTALAÇÃO RÁPIDA (3 passos):
+
+PASSO 1: Instalar Dependências
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+Abra o terminal na pasta do projeto e execute:
+
+  npm install express cors axios dotenv
+
+Ou, se usar pnpm:
+
+  pnpm add express cors axios dotenv
+
+
+PASSO 2: Configurar Telegram
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+1. Copie o arquivo .env.example para .env:
+   
+   cp .env.example .env  (Linux/Mac)
+   copy .env.example .env (Windows)
+
+2. Abra o arquivo .env em um editor de texto
+
+3. Substitua os valores:
+   
+   TELEGRAM_BOT_TOKEN=seu_token_do_bot
+   TELEGRAM_CHAT_ID=seu_chat_id
+
+   Como obter:
+   • Bot Token: Envie /newbot para @BotFather no Telegram
+   • Chat ID: Envie /start para @userinfobot no Telegram
+
+
+PASSO 3: Iniciar o Backend
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+Execute um dos seguintes comandos:
+
+  Linux/Mac:
+    bash start-backend.sh
+  
+  Windows:
+    start-backend.bat
+  
+  Manual:
+    node server.js
+
+Você deve ver:
+  🚀 PRISMA IA Backend Server rodando na porta 3001
+  📡 24/7 Telegram Signal Sender ativo
+  ✅ Pronto para receber sinais do PRISMA IA
+
+════════════════════════════════════════════════════════════════════════════
+
+📱 TESTANDO TELEGRAM:
+
+1. Abra o navegador: http://localhost:8080
+2. Vá para a aba "Telegram"
+3. Cole o Bot Token e Chat ID
+4. Clique em "Verificar Conexão"
+5. Clique em "Enviar Teste Padrão"
+6. ✅ Você deve receber uma mensagem no Telegram!
+
+════════════════════════════════════════════════════════════════════════════
+
+🔄 FLUXO DE FUNCIONAMENTO:
+
+Dashboard → Novo Sinal → telegramService.sendTradingSignal()
+    ↓                           ↓
+    └──────────────→ Backend (server.js)
+                        ↓
+                    Telegram API
+                        ↓
+                    Seu Telegram ✅
+
+
+❌ PROBLEMAS?
+
+Erro: "Cannot find module 'express'"
+  → Execute: npm install express cors axios dotenv
+
+Erro: "Bot token is invalid"
+  → Copie corretamente do @BotFather, sem espaços em branco
+
+Erro: "Connect to localhost:3001 failed"
+  → Verifique se o backend está rodando (node server.js)
+
+Mensagens não chegam ao Telegram
+  → Verifique se deu /start ao bot (@seu_bot_name)
+  → Verifique o Chat ID com @userinfobot
+
+════════════════════════════════════════════════════════════════════════════
+
+🌟 MANTER RODANDO 24/7:
+
+Opção 1: PM2 (Recomendado)
+  npm install -g pm2
+  pm2 start server.js --name "prisma-telegram"
+  pm2 save
+  pm2 startup
+
+Opção 2: Screen (Linux/Mac)
+  screen -S prisma-backend
+  node server.js
+  Ctrl+A + D (para sair sem fechar)
+  screen -r prisma-backend (para voltar)
+
+Opção 3: Nohup (Linux/Mac)
+  nohup node server.js > backend.log 2>&1 &
+
+Opção 4: Task Scheduler (Windows)
+  1. Abra Task Scheduler
+  2. Crie nova tarefa
+  3. Ação: node C:\path\to\server.js
+  4. Executar no logon
+
+════════════════════════════════════════════════════════════════════════════
+
+📊 MONITORAR STATUS:
+
+Abra em seu navegador:
+  http://localhost:3001/api/status
+
+Você verá:
+  {
+    "success": true,
+    "status": "running",
+    "uptime": 3600,
+    "timestamp": "05/02/2026 12:30:45"
+  }
+
+════════════════════════════════════════════════════════════════════════════
+
+✅ PRONTO!
+
+Seu backend está rodando 24/7 e enviando sinais para o Telegram
+automaticamente, mesmo com o dashboard fechado!
+
+Qualquer dúvida, consulte o arquivo TELEGRAM_SETUP.md
+
+════════════════════════════════════════════════════════════════════════════
