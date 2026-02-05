@@ -4,11 +4,18 @@ const axios = require('axios');
 const fs = require('fs');
 const path = require('path');
 
+// Carregarbatidas do dotenv se disponível
+try {
+  require('dotenv').config();
+} catch (e) {
+  console.log('⚠️  dotenv não instalado, usando variáveis padrão');
+}
+
 const app = express();
 app.use(cors());
 app.use(express.json());
 
-// Configurações do Telegram (carregam do arquivo de config)
+// Configurações do Telegram (carregam de .env ou valores padrão)
 let TELEGRAM_BOT_TOKEN = process.env.TELEGRAM_BOT_TOKEN || '7441813085:AAFx5z_0iwEnjcmLU6PaTltg4KDLQLZxeUo';
 let TELEGRAM_CHAT_ID = process.env.TELEGRAM_CHAT_ID || '7120558064';
 
