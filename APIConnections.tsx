@@ -1,6 +1,6 @@
 import React, { useState } from 'react'
 import { Zap, Activity, Send, CheckCircle, AlertCircle, Settings } from 'lucide-react'
-import { Button } from './ui/button'
+import { Button } from './button'
 
 export const APIConnections = () => {
   console.log('API Connections component rendered')

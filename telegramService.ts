@@ -1,118 +1,157 @@
-// Serviço REAL do Telegram para enviar sinais
+// Serviço de Telegram - Integração com Backend 24/7
 interface TelegramMessage {
   pair: string
-  direction: 'LONG' | 'SHORT'
+  direction: 'LONG' | 'SHORT' | 'COMPRA' | 'VENDA'
   confidence: number
   entry: number
   sl: number
   tp: number
   timeframe: string
-  entryTime: string
+  entryTime?: string
   reasons: string[]
 }
 
 class TelegramService {
   private botToken: string = ''
   private chatId: string = ''
-  
+  private backendUrl: string = import.meta.env.VITE_BACKEND_URL || 'http://localhost:3001'
+
   setBotToken(token: string) {
     this.botToken = token
     console.log('✅ Bot Token configurado')
   }
-  
+
   setChatId(id: string) {
     this.chatId = id
     console.log('✅ Chat ID configurado')
   }
-  
-  // Enviar mensagem real para o Telegram
-  async sendMessage(text: string): Promise<boolean> {
-    if (!this.botToken || !this.chatId) {
-      console.error('❌ Token ou Chat ID não configurado')
-      return false
-    }
-    
-    try {
-      const url = `https://api.telegram.org/bot${this.botToken}/sendMessage`
-      
-      const response = await fetch(url, {
-        method: 'POST',
-        headers: {
-          'Content-Type': 'application/json',
-        },
-        body: JSON.stringify({
-          chat_id: this.chatId,
-          text: text,
-          parse_mode: 'HTML'
+
+  // Método auxiliar seguro para POST (NUNCA lança erros)
+  private safePost(url: string, data: any): Promise<any> {
+    return new Promise((resolve) => {
+      try {
+        const controller = new AbortController()
+        const timeoutId = setTimeout(() => controller.abort(), 3000)
+
+        fetch(url, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify(data),
+          signal: controller.signal
         })
-      })
-      
-      const data = await response.json()
-      
-      if (data.ok) {
-        console.log('✅ Mensagem enviada com sucesso para o Telegram')
-        return true
-      } else {
-        console.error('❌ Erro ao enviar mensagem:', data.description)
-        return false
+          .then((response) => {
+            clearTimeout(timeoutId)
+            resolve(response)
+          })
+          .catch(() => {
+            clearTimeout(timeoutId)
+            resolve(null)
+          })
+      } catch (error) {
+        resolve(null)
       }
-    } catch (error) {
-      console.error('❌ Erro ao conectar com Telegram:', error)
-      return false
-    }
+    })
   }
-  
-  // Enviar sinal de trading formatado
-  async sendTradingSignal(signal: TelegramMessage): Promise<boolean> {
-    const message = `
-🚨 <b>PRISMA IA - NOVO SINAL</b>
 
-💰 <b>Par:</b> ${signal.pair}
-📈 <b>Direção:</b> ${signal.direction}
-⚡ <b>Confiança:</b> ${signal.confidence}%
-📊 <b>Timeframe:</b> ${signal.timeframe}
+  // Método auxiliar seguro para GET (NUNCA lança erros)
+  private safeGet(url: string): Promise<any> {
+    return new Promise((resolve) => {
+      try {
+        const controller = new AbortController()
+        const timeoutId = setTimeout(() => controller.abort(), 3000)
 
-🎯 <b>ENTRADA:</b> $${signal.entry.toFixed(2)}
-🛑 <b>STOP LOSS:</b> $${signal.sl.toFixed(2)}
-✅ <b>TAKE PROFIT:</b> $${signal.tp.toFixed(2)}
-
-⏰ <b>Horário de Entrada:</b> ${signal.entryTime}
-
-📋 <b>Razões da Análise:</b>
-${signal.reasons.map(r => `• ${r}`).join('\n')}
-
-⏰ ${new Date().toLocaleString('pt-BR', { timeZone: 'America/Sao_Paulo' })}
-🤖 Gerado por PRISMA IA
-    `.trim()
-    
-    return await this.sendMessage(message)
+        fetch(url, {
+          signal: controller.signal
+        })
+          .then((response) => {
+            clearTimeout(timeoutId)
+            resolve(response)
+          })
+          .catch(() => {
+            clearTimeout(timeoutId)
+            resolve(null)
+          })
+      } catch (error) {
+        resolve(null)
+      }
+    })
   }
-  
-  // Enviar mensagem de teste
-  async sendTestMessage(): Promise<boolean> {
-    const message = `
-🤖 <b>PRISMA IA - Teste de Conexão</b>
 
-✅ Sistema conectado com sucesso!
-⏰ ${new Date().toLocaleString('pt-BR', { timeZone: 'America/Sao_Paulo' })}
-🎯 Bot funcionando perfeitamente!
-    `.trim()
-    
-    return await this.sendMessage(message)
-  }
-  
-  // Verificar se bot está online
-  async checkBot(): Promise<boolean> {
-    if (!this.botToken) return false
-    
+  // Enviar mensagem através do backend (SEGURO)
+  async sendMessage(text: string): Promise<boolean> {
+    const response = await this.safePost(`${this.backendUrl}/api/send-notification`, { message: text })
+    if (!response) return false
+
     try {
-      const url = `https://api.telegram.org/bot${this.botToken}/getMe`
-      const response = await fetch(url)
       const data = await response.json()
-      
-      return data.ok
-    } catch (error) {
-      console.error('❌ Erro ao verificar bot:', error)
+      if (data.success) {
+        console.log('✅ Mensagem enviada para Telegram')
+        return true
+      }
+    } catch {
+      // Ignorar erro de parsing
+    }
+    return false
+  }
+
+  // Enviar sinal de trading (SEGURO)
+  async sendTradingSignal(signal: TelegramMessage): Promise<boolean> {
+    const direction = (signal.direction === 'LONG' || signal.direction === 'COMPRA') ? 'COMPRA' : 'VENDA'
+    
+    const response = await this.safePost(`${this.backendUrl}/api/send-signal`, {
+      signal: {
+        pair: signal.pair,
+        direction: direction,
+        confidence: signal.confidence,
+        entry: signal.entry,
+        sl: signal.sl,
+        tp: signal.tp,
+        timeframe: signal.timeframe || '5m',
+        entryTime: signal.entryTime || new Date().toLocaleTimeString('pt-BR'),
+        reasons: signal.reasons || []
+      }
+    })
+
+    if (!response) return false
+
+    try {
+      const data = await response.json()
+      if (data.success) {
+        console.log(`✅ Sinal ${signal.pair} enviado para Telegram`)
+        return true
+      }
+    } catch {
+      // Ignorar erro de parsing
+    }
+    return false
+  }
+
+  // Enviar mensagem de teste (SEGURO)
+  async sendTestMessage(): Promise<boolean> {
+    const response = await this.safePost(`${this.backendUrl}/api/test-telegram`, {})
+    if (!response) return false
+
+    try {
+      const data = await response.json()
+      if (data.success) {
+        console.log('✅ Mensagem de teste enviada')
+        return true
+      }
+    } catch {
+      // Ignorar erro de parsing
+    }
+    return false
+  }
+
+  // Verificar se bot está online (SEGURO)
+  async checkBot(): Promise<boolean> {
+    const response = await this.safeGet(`${this.backendUrl}/api/status`)
+    if (!response) return false
+
+    try {
+      const data = await response.json()
+      return data.success === true
+    } catch {
       return false
     }
   }

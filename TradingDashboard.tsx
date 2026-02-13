@@ -1,6 +1,7 @@
 import React, { useState, useEffect } from 'react'
 import { Activity, TrendingUp, TrendingDown, Zap, Target, BarChart3, RefreshCw, LogIn } from 'lucide-react'
-import { binanceService } from '../lib/binanceService'
+import { binanceService } from './binanceService'
+import { telegramService } from './telegramService'
 
 export const TradingDashboard = () => {
   console.log('Trading Dashboard component rendered')
@@ -121,9 +122,24 @@ export const TradingDashboard = () => {
         ;(analysis as any).whaleTarget = whaleData.priceTarget
         ;(analysis as any).whaleDuration = whaleData.estimatedDuration
         ;(analysis as any).whaleStrength = whaleData.strength
-        
+
         setSearchResult(analysis)
-        alert(`✅ Análise completa de ${symbol} encontrada!\n\n🐋 Baleia Ativa: ${whaleDirection}\n📊 Confiança: ${analysis.confidence}%`)
+
+        // 📱 ENVIAR SINAL ESPECÍFICO PARA TELEGRAM
+        telegramService.sendTradingSignal({
+          pair: symbol,
+          direction: analysis.signal === 'COMPRA' ? 'COMPRA' : 'VENDA',
+          confidence: analysis.confidence,
+          entry: whaleData.entryPrice || analysis.price,
+          sl: whaleData.stopLoss || (analysis.price * (analysis.signal === 'COMPRA' ? 0.99 : 1.01)),
+          tp: whaleData.priceTarget || (analysis.price * (analysis.signal === 'COMPRA' ? 1.05 : 0.95)),
+          timeframe: '5m',
+          reasons: analysis.reasons
+        }).catch(err => {
+          console.error(`❌ Erro ao enviar sinal ${symbol} para Telegram:`, err)
+        })
+
+        alert(`✅ Análise completa de ${symbol} encontrada!\n\n🐋 Baleia Ativa: ${whaleDirection}\n📊 Confiança: ${analysis.confidence}%\n\n📱 Sinal enviado para Telegram!`)
       } else {
         alert(`⚠️ ${symbol}: Sem atividade de baleia detectada\n\nNão recomendamos operar sem confirmação de baleias.`)
       }
@@ -212,16 +228,41 @@ export const TradingDashboard = () => {
       )
       
       // ⚠️ NÃO APAGAR sinais anteriores - adicionar aos existentes
-      const newSignals = results.filter(newSig => 
+      const newSignals = results.filter(newSig =>
         !allSignals.some(existing => existing.symbol === newSig.symbol)
       )
-      
+
       const updatedAllSignals = [...allSignals, ...newSignals]
       setAllSignals(updatedAllSignals)
       setSignals(results) // Sinais atuais do scan
       setLastUpdate(new Date())
       setScanProgress(100)
-      
+
+      // 📱 ENVIAR NOVOS SINAIS PARA TELEGRAM AUTOMATICAMENTE
+      if (newSignals.length > 0) {
+        console.log(`📱 Enviando ${newSignals.length} novos sinais para Telegram...`)
+        newSignals.forEach(signal => {
+          // Enviar cada sinal para Telegram
+          telegramService.sendTradingSignal({
+            pair: signal.symbol,
+            direction: signal.signal === 'COMPRA' ? 'COMPRA' : 'VENDA',
+            confidence: signal.confidence || 0,
+            entry: signal.price || 0,
+            sl: signal.stopLoss || (signal.price * (signal.signal === 'COMPRA' ? 0.99 : 1.01)),
+            tp: signal.targetPrice || (signal.price * (signal.signal === 'COMPRA' ? 1.02 : 0.98)),
+            timeframe: signal.timeframe || '5m',
+            reasons: signal.reasons || [
+              `Tendência ${signal.signal === 'COMPRA' ? 'de alta' : 'de baixa'} confirmada`,
+              `RSI em zona ${signal.signal === 'COMPRA' ? 'de sobrevenda' : 'de sobrecompra'}`,
+              `Volume sustentando movimento`,
+              `Padrão de ${signal.signal === 'COMPRA' ? 'compra' : 'venda'} validado`
+            ]
+          }).catch(err => {
+            console.error(`❌ Erro ao enviar sinal ${signal.symbol} para Telegram:`, err)
+          })
+        })
+      }
+
       console.log(`✅ SCAN COMPLETO! ${results.length} sinais encontrados de ${pairsToScan.length} pares`)
       console.log(`📊 Total de sinais acumulados: ${updatedAllSignals.length}`)
       console.log(`🎯 Taxa de detecção: ${((results.length / pairsToScan.length) * 100).toFixed(2)}%`)

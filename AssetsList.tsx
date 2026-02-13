@@ -1,5 +1,5 @@
 import React, { useState } from 'react'
-import { Button } from './ui/button'
+import { Button } from './button'
 import { TrendingUp, TrendingDown, Search, Filter } from 'lucide-react'
 
 interface Asset {

@@ -1,5 +1,5 @@
 import React from 'react'
-import { Button } from './ui/button'
+import { Button } from './button'
 import { Bell, Settings, User, Zap } from 'lucide-react'
 
 export const Header = () => {

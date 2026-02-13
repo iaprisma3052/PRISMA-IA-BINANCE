@@ -1,6 +1,6 @@
 import React, { useState, useEffect } from 'react'
 import { TrendingUp, TrendingDown, Activity, Target, BarChart3, RefreshCw } from 'lucide-react'
-import { binanceService } from '../lib/binanceService'
+import { binanceService } from './binanceService'
 
 export const TechnicalAnalysis = () => {
   console.log('Technical Analysis component rendered - 100% REAL DATA')

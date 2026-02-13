@@ -1,6 +1,6 @@
 import React, { useState, useEffect } from 'react'
 import { Target, TrendingUp, Activity, Zap, BarChart3 } from 'lucide-react'
-import { binanceService } from '../lib/binanceService'
+import { binanceService } from './binanceService'
 
 export const PriceProjection = () => {
   console.log('Price Projection component rendered')

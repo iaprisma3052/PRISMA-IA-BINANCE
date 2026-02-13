@@ -1,7 +1,7 @@
 import React, { useState, useEffect } from 'react'
-import { useBinanceTicker } from '../hooks/useBinanceTicker'
+import { useBinanceTicker } from './useBinanceTicker'
 import { TrendingUp, TrendingDown, Activity, Zap, RefreshCw, Search } from 'lucide-react'
-import { binanceService } from '../lib/binanceService'
+import { binanceService } from './binanceService'
 
 interface Props {
   symbols?: string[]
